@@ -1,0 +1,22 @@
+[project]
+name = "ashare-alert"
+version = "0.1.0"
+description = "A-share pre-market intelligent warning report generator."
+requires-python = ">=3.10"
+dependencies = [
+  "pandas>=2.0",
+  "akshare>=1.16",
+  "yfinance>=0.2",
+  "openai>=1.0",
+  "jinja2>=3.1",
+  "requests>=2.31",
+  "pytest>=8.0",
+]
+
+[project.scripts]
+ashare-alert = "ashare_alert.__main__:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+

@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A股全景推演、量化痕迹与龙头择时智能预警系统 - PID</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6f8;
+      --paper: #ffffff;
+      --ink: #17202a;
+      --muted: #5f6c7b;
+      --line: #d8dee6;
+      --accent: #b3261e;
+      --accent-soft: #fff1ef;
+      --blue: #1f5eff;
+      --blue-soft: #edf3ff;
+      --green: #147d52;
+      --green-soft: #edf8f3;
+      --gold: #8a5a00;
+      --gold-soft: #fff6df;
+      --shadow: 0 18px 50px rgba(23, 32, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+      line-height: 1.72;
+    }
+
+    .page {
+      width: min(1120px, calc(100% - 40px));
+      margin: 28px auto 56px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    header {
+      padding: 44px 48px 34px;
+      border-bottom: 1px solid var(--line);
+      background:
+        linear-gradient(90deg, rgba(179, 38, 30, 0.08), rgba(31, 94, 255, 0.05)),
+        #fff;
+    }
+
+    .kicker {
+      margin: 0 0 12px;
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 900px;
+      font-size: 34px;
+      line-height: 1.28;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 16px 0 0;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    main {
+      padding: 34px 48px 48px;
+    }
+
+    section {
+      padding: 28px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    section:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    h2 {
+      margin: 0 0 18px;
+      font-size: 24px;
+      line-height: 1.35;
+    }
+
+    h3 {
+      margin: 24px 0 10px;
+      font-size: 18px;
+      line-height: 1.4;
+    }
+
+    p {
+      margin: 10px 0;
+    }
+
+    ul,
+    ol {
+      margin: 10px 0 0 22px;
+      padding: 0;
+    }
+
+    li {
+      margin: 6px 0;
+    }
+
+    strong {
+      font-weight: 700;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .module {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .module h3 {
+      margin-top: 0;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 700;
+      vertical-align: middle;
+    }
+
+    .scope {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 16px;
+    }
+
+    .scope-box {
+      padding: 18px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+    }
+
+    .scope-box.in {
+      background: var(--green-soft);
+    }
+
+    .scope-box.out {
+      background: var(--accent-soft);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+      background: #fff;
+    }
+
+    th,
+    td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f8fafc;
+      font-size: 14px;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .formula {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+      padding: 18px;
+      border-left: 4px solid var(--blue);
+      background: var(--blue-soft);
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 15px;
+      line-height: 1.55;
+      white-space: normal;
+    }
+
+    .report {
+      margin-top: 16px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfe;
+    }
+
+    .report h3 {
+      margin-top: 18px;
+    }
+
+    .report h3:first-child {
+      margin-top: 0;
+    }
+
+    .milestones {
+      counter-reset: phase;
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .phase {
+      counter-increment: phase;
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      gap: 14px;
+      align-items: start;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .phase::before {
+      content: counter(phase);
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .risk {
+      padding: 16px 18px;
+      border: 1px solid #ead7a1;
+      border-radius: 8px;
+      background: var(--gold-soft);
+    }
+
+    .risk + .risk {
+      margin-top: 12px;
+    }
+
+    .note {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .rules {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .rule {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .rule h3 {
+      margin-top: 0;
+      font-size: 17px;
+    }
+
+    .rule p {
+      margin-bottom: 0;
+      color: var(--muted);
+    }
+
+    @media (max-width: 780px) {
+      .page {
+        width: min(100% - 20px, 1120px);
+        margin: 10px auto 32px;
+      }
+
+      header,
+      main {
+        padding-left: 22px;
+        padding-right: 22px;
+      }
+
+      h1 {
+        font-size: 27px;
+      }
+
+      .grid,
+      .scope,
+      .rules {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      .page {
+        width: 100%;
+        margin: 0;
+        border: 0;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <article class="page">
+    <header>
+      <p class="kicker">Project Initiation Document</p>
+      <h1>A股“全景推演、量化痕迹与龙头择时”智能预警系统</h1>
+      <p class="subtitle">盘前决策辅助系统项目启动说明书</p>
+    </header>
+
+    <main>
+      <section id="overview">
+        <h2>1. 项目概述</h2>
+        <h3>1.1 项目背景</h3>
+        <p>当前A股短线生态已高度复杂化，行情既受制于隔夜外盘（美股、中概股、A50期指）的联动影响，又面临国内高频量化资金对传统主观游资“龙头战法”的降维打击。单纯依靠人力在盘前进行资讯汇总、题材提炼并计算个股技术位，效率极低且容易出现致命盲区。</p>
+
+        <h3>1.2 项目目标</h3>
+        <p>打造一款纯量化分析与AI逻辑推演相结合的“盘前决策辅助系统”。本系统不直接介入资金交易，而是作为交易员的超级外脑。通过搜集全球异构数据，利用大模型推演当日题材主线，结合量价因子、量化特征模型与个人实战交易纪律，筛选出具备“龙头相”且符合低吸风报比的个股，并在开盘前（8:50 - 9:00）通过微信推送包含“板块预判、量化参与度、精确支撑位、低吸/高抛纪律”的极简实战报告。</p>
+      </section>
+
+      <section id="scope">
+        <h2>2. 项目范围与边界</h2>
+        <div class="scope">
+          <div class="scope-box in">
+            <h3>包含内容（In-Scope）</h3>
+            <ul>
+              <li>自动化抓取国内外宏观动态、外盘夜盘数据及A股昨日复盘数据。</li>
+              <li>基于大语言模型（LLM）的文本情绪分析与A股题材映射。</li>
+              <li>个股风报比（机会率/风险率）测算与“量化资金踩踏痕迹”识别模型开发。</li>
+              <li>基于数学公式的个股盘中支撑/阻力位动态计算。</li>
+              <li>将个人做T心得转化为可执行规则：深水低吸、前高高抛、板块龙头破板预警、手续费约束与半仓轮动。</li>
+              <li>通过 OpenClaw 或企业微信机器人的自动化报告生成与推送。</li>
+            </ul>
+          </div>
+          <div class="scope-box out">
+            <h3>不包含内容（Out-of-Scope）</h3>
+            <ul>
+              <li>直接对接券商实盘接口进行自动下单、撤单。</li>
+              <li>微秒级的高频交易（HFT）算法。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="architecture">
+        <h2>3. 核心系统架构与模块</h2>
+        <p>系统架构由六大核心模块组成，构成完整的每日早盘自动化流水线。</p>
+
+        <div class="grid">
+          <div class="module">
+            <span class="tag">模块一</span>
+            <h3>全球全息数据雷达（Global Data Aggregator）</h3>
+            <p><strong>功能描述：</strong>整合跨时区、跨市场的行情与文本数据。</p>
+            <ul>
+              <li><strong>外盘隔夜映射：</strong>美股核心指数、热门中概股涨跌幅、富时A50期指夜盘走势、核心大宗商品（金、铜、原油）。</li>
+              <li><strong>国内盘面复盘：</strong>昨日涨停梯队、连板晋级率、炸板率、龙虎榜明细、逐笔成交数据（Tick Data）。</li>
+              <li><strong>舆情资讯：</strong>昨夜今晨的宏观政策、行业突发利好/利空快讯。</li>
+            </ul>
+          </div>
+
+          <div class="module">
+            <span class="tag">模块二</span>
+            <h3>AI大势推演与题材定调大脑（Macro & Sector Oracle）</h3>
+            <p><strong>功能描述：</strong>利用LLM消化雷达模块的数据，定调今日主攻方向。</p>
+            <ul>
+              <li>推演今日大盘预期走势，结合外盘情绪与昨日A股赚钱效应。</li>
+              <li>将隔夜大涨的热点映射至A股对应产业链。</li>
+              <li>判断板块情绪所处阶段：启动、高潮、分歧、退潮。若龙头封板不稳或破板，降低小弟冲高延续的预期。</li>
+              <li>输出1-3个今日具有高爆发现象的核心题材。</li>
+            </ul>
+          </div>
+
+          <div class="module">
+            <span class="tag">模块三</span>
+            <h3>龙头股性双向概率过滤（Leader Stock Screener）</h3>
+            <p><strong>功能描述：</strong>在AI选定的主线题材内进行海选，通过量化指标过滤呆滞标的。</p>
+            <ul>
+              <li><strong>机会率考核：</strong>流通市值适中（60-400亿）、近5日平均换手率活跃（10%-30%）、均线多头排列、历史存在连板基因。</li>
+              <li><strong>风险率考核：</strong>昨日获利盘抛压指标、近期解禁利空、短期乖离率严重超买警报。</li>
+              <li><strong>股性考核：</strong>记录个股日内常见低点、高点、承接区间与涨停基因。股性活跃且历史承接稳定的标的优先，呆滞票降权。</li>
+            </ul>
+          </div>
+
+          <div class="module">
+            <span class="tag">模块四</span>
+            <h3>量化资金参与度监控引擎（Quant Footprint Monitor）</h3>
+            <p><strong>功能描述：</strong>识别量化资金的建仓或运作痕迹，防范量化资金高位砸盘。</p>
+            <ul>
+              <li><strong>盘口微观特征分析：</strong>监控昨日分时图中是否存在规则的大单拆分痕迹，例如固定时间间隔、固定手数的TWAP/VWAP算法单。</li>
+              <li><strong>龙虎榜席位透视：</strong>匹配量化公募/私募席位库，如知名量化分公司营业部。</li>
+              <li><strong>结果输出定级：</strong>标记为“量化高度参与”、“量化温和共振”或“纯主观资金运作”。</li>
+            </ul>
+          </div>
+
+          <div class="module">
+            <span class="tag">模块五</span>
+            <h3>技术面买卖点计算器（Technical Matrix & Pivot Points）</h3>
+            <p><strong>功能描述：</strong>纯数学推导今日盘中的关键博弈点与防守点。</p>
+            <p><strong>核心算法：</strong>利用昨日最高价（H）、最低价（L）和收盘价（C）计算。</p>
+            <div class="formula">
+              <div>P = (H + L + C) / 3</div>
+              <div>S1 = 2P - H</div>
+              <div>S2 = P - (H - L)</div>
+            </div>
+            <p>结合15分钟级别RSI与均价线（VWAP），若股价回落至第一支撑位S1且未出现指标严重破位，则提示为高胜率安全买点。</p>
+            <p><strong>个人交易纪律叠加：</strong>低吸优先等待水下4%-5%或明确止跌承接；反弹至前高、压力位或水上2%-3%区间时，提示分批高抛或半仓轮动；若手续费占比过高，则减少碎片化小单操作。</p>
+          </div>
+
+          <div class="module">
+            <span class="tag">模块六</span>
+            <h3>微信前线预警枢纽（WeChat Alert Terminal）</h3>
+            <p><strong>功能描述：</strong>将复杂数据转化为极简Markdown战报，于每日8:50前定点推送。</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="trading-rules">
+        <h2>4. 个人交易心得映射为系统规则</h2>
+        <p>当前文件夹中的做T、买票与收益心得，核心不是简单追涨，而是“先判断趋势与情绪，再等待具备风报比的低吸点，最后按前高和压力位执行高抛”。系统需要把这些主观经验沉淀为可记录、可回测、可推送的规则。</p>
+        <div class="rules">
+          <div class="rule">
+            <h3>趋势先验规则</h3>
+            <p>买票前先判断个股大方向是涨还是跌。若处于下跌趋势或板块退潮，系统默认不推荐凑热闹，只保留观察提示。</p>
+          </div>
+          <div class="rule">
+            <h3>板块联动规则</h3>
+            <p>情绪打法必须看龙头、龙二与小弟联动。龙头封板后小弟未跟随，或龙头破板带动板块急跌时，系统下调追涨评分并提示冲高回落风险。</p>
+          </div>
+          <div class="rule">
+            <h3>深水低吸规则</h3>
+            <p>对熟悉股性的活跃票，优先等待水下4%-5%、60日均线附近、S1/S2支撑位或明显万手承接后再提示买点。</p>
+          </div>
+          <div class="rule">
+            <h3>前高高抛规则</h3>
+            <p>若日内反弹接近前高、压力位或水上2%-3%区间，系统提示卖出窗口。股性强可多持有，但到压力位仍要执行减仓纪律。</p>
+          </div>
+          <div class="rule">
+            <h3>成本约束规则</h3>
+            <p>小资金做T时，手续费会吞噬过细分批的收益。系统需要估算单次交易成本，给出“两手一次”“半仓轮动”一类更现实的执行建议。</p>
+          </div>
+          <div class="rule">
+            <h3>回测闭环规则</h3>
+            <p>所有AI判断与量化模型必须保留回测结果，重点验证低吸支撑位命中率、高抛压力位有效率和开盘后最大回撤。</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="stack">
+        <h2>5. 技术栈选型建议</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>核心链路</th>
+                <th>技术选型</th>
+                <th>功能说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>编程与调度</td>
+                <td>Python 3.10+ / apscheduler</td>
+                <td>系统的底层框架与定时任务自动化调度。</td>
+              </tr>
+              <tr>
+                <td>数据底座</td>
+                <td>AkShare + YFinance</td>
+                <td>AkShare获取A股全景数据及龙虎榜；YFinance获取外盘指数与大宗商品。</td>
+              </tr>
+              <tr>
+                <td>指标与清洗</td>
+                <td>Pandas + TA-Lib</td>
+                <td>Pandas处理逐笔数据找量化痕迹；TA-Lib快速计算RSI、VWAP等技术面指标。</td>
+              </tr>
+              <tr>
+                <td>推演中枢</td>
+                <td>OpenAI API 或 DeepSeek API</td>
+                <td>负责非结构化新闻的情感分析、外盘到内盘的逻辑映射。</td>
+              </tr>
+              <tr>
+                <td>消息路由</td>
+                <td>企业微信 Webhook / OpenClaw</td>
+                <td>推荐企业微信机器人，原生支持防封控及丰富的Markdown排版。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="template">
+        <h2>6. 微信端自动化推送模板（Output Standard）</h2>
+        <div class="report">
+          <h3>全球情绪简报</h3>
+          <p>美股纳斯达克涨1.2%，AI硬件端领涨；富时A50夜盘收涨0.4%。今日A股预期：情绪偏暖，具有冲高动能。</p>
+
+          <h3>今日主攻板块</h3>
+          <p><strong>低空经济 / 算力租赁</strong></p>
+
+          <h3>今日狙击名单与风险预警（精选2只）</h3>
+          <ol>
+            <li>
+              <strong>XXXXXX - 某某股份</strong><br>
+              龙头评级：板块先锋龙（3连板），昨日缩量一字。<br>
+              量化监控：<strong>量化高度参与</strong>。昨日前五席位现量化大本营，盘中分时见高密度机器刷单。警告：谨防日内量化极致抛压，严禁打板追高。<br>
+              买卖点测算：关键支撑位（防守）15.24元（昨日筹码密集区 / S1）；关键压力位（目标）16.80元。<br>
+              做T纪律：若开盘直接冲高接近前高，优先观察卖点；若回落到水下4%附近且出现承接，再考虑低吸。
+            </li>
+            <li>
+              <strong>XXXXXX - 某某科技</strong><br>
+              龙头评级：趋势容量龙头。<br>
+              量化监控：<strong>量化温和共振</strong>。主观游资主导，量化仅做底层T+0。<br>
+              买卖点测算：关键博弈位22.10元（5日线与盘中均价线交汇预期处）；风控止损位21.50元（跌破此位无条件止损）。<br>
+              执行建议：手续费占比偏高时，减少碎片化卖出，采用半仓轮动或整笔减仓。
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="milestones">
+        <h2>7. 项目实施路径（Milestones）</h2>
+        <div class="milestones">
+          <div class="phase">
+            <div>
+              <h3>阶段一：全球数据底座打通（Week 1）</h3>
+              <p>部署服务器环境，接入AkShare与YFinance，实现昨日A股量价、外盘指数、每日龙虎榜数据的自动落库。</p>
+            </div>
+          </div>
+          <div class="phase">
+            <div>
+              <h3>阶段二：大脑推演与技术面算法（Week 2-3）</h3>
+              <p>完成LLM接口对接与Prompt工程，实现每日题材自动提取。利用Pandas与TA-Lib编写并封装“量化特征评分函数”“枢轴点支撑位计算模块”与“个人做T纪律评分模块”。</p>
+            </div>
+          </div>
+          <div class="phase">
+            <div>
+              <h3>阶段三：预警枢纽与闭环组装（Week 4）</h3>
+              <p>搭建微信推送通道（企业微信群机器人/OpenClaw），并设置Markdown模板渲染。使用apscheduler串联全部流线，进行全天候自动化测试。</p>
+            </div>
+          </div>
+          <div class="phase">
+            <div>
+              <h3>阶段四：实盘校验与策略微调（Week 5起）</h3>
+              <p>系统上线服役。根据实盘开盘后的真实走势，验证“支撑位计算”的准确率、“水下4%-5%低吸”的有效率、“前高/压力位高抛”的收益保护效果，动态调整各个过滤因子的权重。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="risk">
+        <h2>8. 核心风险控制机制</h2>
+        <div class="risk">
+          <h3>AI幻觉风险</h3>
+          <p>语言模型可能会对假新闻产生过度反应。必须在系统中限定新闻抓取源仅限于官方头部财经电报，且过滤掉评级为“弱相关”的资讯。</p>
+        </div>
+        <div class="risk">
+          <h3>封号断联风险</h3>
+          <p>个人微信号使用第三方自动化工具（如某些未授权协议）容易触发微信风控封号。必须优先采用“企业微信群机器人Webhook”方案，确保每天早晨的推送绝对稳定必达。</p>
+        </div>
+        <div class="risk">
+          <h3>计算超载导致延误</h3>
+          <p>若A股全市场5000只股票每天处理逐笔成交数据（寻找量化痕迹），算力需求极大。需优化算力分配：只对AI筛选出的“核心板块”内的30-50只备选股进行深度的逐笔量化特征计算，保证在每天8:50准时出具报告。</p>
+        </div>
+        <div class="risk">
+          <h3>追高冲动风险</h3>
+          <p>系统必须把“严禁无承接追高”写入默认风控。龙头封板不稳、板块小弟冲高不跟、个股未到支撑位时，即使题材强，也只给观察提示，不给积极买入提示。</p>
+        </div>
+        <div class="risk">
+          <h3>交易成本侵蚀风险</h3>
+          <p>做T收益必须扣除手续费、印花税与滑点后再评估。若理论价差不足以覆盖交易成本，系统应提示不做T或减少拆单。</p>
+        </div>
+
+        <p class="note">说明：本系统定位为盘前研究与风险预警工具，不直接执行交易，不构成自动化下单系统。</p>
+      </section>
+    </main>
+  </article>
+</body>
+</html>

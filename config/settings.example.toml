@@ -1,0 +1,45 @@
+[run]
+candidate_limit = 40
+hot_sector_count = 4
+stocks_per_sector = 5
+report_dir = "reports"
+run_dir = "runs"
+sample_dir = "data/samples"
+allow_sample_fallback = true
+
+[data]
+use_akshare = true
+use_yfinance = true
+watchlist_path = "config/watchlist.csv"
+market_sample_path = "data/samples/market_hotspots.csv"
+history_sample_path = "data/samples/daily_history.csv"
+tick_sample_path = "data/samples/tick_sample.csv"
+news_sample_path = "data/samples/news_sample.csv"
+
+[news]
+enabled = true
+max_items = 120
+max_stock_news_per_code = 20
+major_benefit_threshold = 8.0
+
+[strategy]
+deep_water_buy_pct = 4.0
+deep_water_strict_pct = 5.0
+take_profit_pct = 2.0
+max_take_profit_pct = 3.0
+turnover_min_pct = 10.0
+turnover_max_pct = 30.0
+float_market_cap_min_bil = 60.0
+float_market_cap_max_bil = 400.0
+
+[fees]
+commission_rate = 0.00025
+min_commission = 5.0
+stamp_tax_rate = 0.0005
+slippage_rate = 0.0005
+
+[llm]
+provider = "openai"
+model = "gpt-4o-mini"
+enabled = true
+timeout_seconds = 20

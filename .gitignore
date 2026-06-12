@@ -1,0 +1,12 @@
+.DS_Store
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+reports/*.md
+reports/*.html
+runs/*.json
+config/settings.toml
+config/watchlist.csv
+*.txt
